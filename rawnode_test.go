@@ -90,7 +90,7 @@ func TestRawNodeStep(t *testing.T) {
 			}}), "#%d", i)
 			// Append an empty entry to make sure the non-local messages (like
 			// vote requests) are ignored and don't trigger assertions.
-			rawNode, err := NewRawNode(newTestConfig(1, 10, 1, s))
+			rawNode, err := NewRawNode(newTestConfig(1, 10, 1, s), []string{})
 			require.NoError(t, err, "#%d", i)
 			msgt := pb.MessageType(i)
 			err = rawNode.Step(pb.Message{Type: msgt})
@@ -222,7 +222,7 @@ func TestRawNodeProposeAndConfChange(t *testing.T) {
 	for _, tc := range testCases {
 		t.Run("", func(t *testing.T) {
 			s := newTestMemoryStorage(withPeers(1))
-			rawNode, err := NewRawNode(newTestConfig(1, 10, 1, s))
+			rawNode, err := NewRawNode(newTestConfig(1, 10, 1, s), []string{})
 			require.NoError(t, err)
 
 			rawNode.Campaign()
@@ -353,7 +353,7 @@ func TestRawNodeJointAutoLeave(t *testing.T) {
 	exp2Cs := pb.ConfState{Voters: []uint64{1}, Learners: []uint64{2}}
 
 	s := newTestMemoryStorage(withPeers(1))
-	rawNode, err := NewRawNode(newTestConfig(1, 10, 1, s))
+	rawNode, err := NewRawNode(newTestConfig(1, 10, 1, s), []string{})
 	require.NoError(t, err)
 
 	rawNode.Campaign()
@@ -448,7 +448,7 @@ func TestRawNodeJointAutoLeave(t *testing.T) {
 // not affect the later propose to add new node.
 func TestRawNodeProposeAddDuplicateNode(t *testing.T) {
 	s := newTestMemoryStorage(withPeers(1))
-	rawNode, err := NewRawNode(newTestConfig(1, 10, 1, s))
+	rawNode, err := NewRawNode(newTestConfig(1, 10, 1, s), []string{})
 	require.NoError(t, err)
 
 	rd := rawNode.Ready()
@@ -517,7 +517,7 @@ func TestRawNodeReadIndex(t *testing.T) {
 
 	s := newTestMemoryStorage(withPeers(1))
 	c := newTestConfig(1, 10, 1, s)
-	rawNode, err := NewRawNode(c)
+	rawNode, err := NewRawNode(c, []string{})
 	require.NoError(t, err)
 
 	rawNode.raft.readStates = wrs
@@ -627,7 +627,7 @@ func TestRawNodeStart(t *testing.T) {
 
 	require.NoError(t, bootstrap(storage, pb.ConfState{Voters: []uint64{1}}))
 
-	rawNode, err := NewRawNode(newTestConfig(1, 10, 1, storage))
+	rawNode, err := NewRawNode(newTestConfig(1, 10, 1, storage), []string{})
 	require.NoError(t, err)
 	require.False(t, rawNode.HasReady())
 
@@ -672,7 +672,7 @@ func TestRawNodeRestart(t *testing.T) {
 	storage := newTestMemoryStorage(withPeers(1))
 	storage.SetHardState(st)
 	storage.Append(entries)
-	rawNode, err := NewRawNode(newTestConfig(1, 10, 1, storage))
+	rawNode, err := NewRawNode(newTestConfig(1, 10, 1, storage), []string{})
 	require.NoError(t, err)
 	rd := rawNode.Ready()
 	assert.Equal(t, want, rd)
@@ -704,7 +704,7 @@ func TestRawNodeRestartFromSnapshot(t *testing.T) {
 	s.SetHardState(st)
 	s.ApplySnapshot(snap)
 	s.Append(entries)
-	rawNode, err := NewRawNode(newTestConfig(1, 10, 1, s))
+	rawNode, err := NewRawNode(newTestConfig(1, 10, 1, s), []string{})
 	require.NoError(t, err)
 	rd := rawNode.Ready()
 	if assert.Equal(t, want, rd) {
@@ -717,7 +717,7 @@ func TestRawNodeRestartFromSnapshot(t *testing.T) {
 // no dependency check between Ready() and Advance()
 func TestRawNodeStatus(t *testing.T) {
 	s := newTestMemoryStorage(withPeers(1))
-	rn, err := NewRawNode(newTestConfig(1, 10, 1, s))
+	rn, err := NewRawNode(newTestConfig(1, 10, 1, s), []string{})
 	require.NoError(t, err)
 	require.Nil(t, rn.Status().Progress)
 	require.NoError(t, rn.Campaign())
@@ -790,7 +790,7 @@ func TestRawNodeCommitPaginationAfterRestart(t *testing.T) {
 		Data:  []byte("boom"),
 	})
 
-	rawNode, err := NewRawNode(cfg)
+	rawNode, err := NewRawNode(cfg, []string{})
 	require.NoError(t, err)
 
 	for highestApplied := uint64(0); highestApplied != 11; {
@@ -827,7 +827,7 @@ func TestRawNodeBoundedLogGrowthWithPartition(t *testing.T) {
 	s := newTestMemoryStorage(withPeers(1))
 	cfg := newTestConfig(1, 10, 1, s)
 	cfg.MaxUncommittedEntriesSize = uint64(maxEntrySize)
-	rawNode, err := NewRawNode(cfg)
+	rawNode, err := NewRawNode(cfg, []string{})
 	require.NoError(t, err)
 
 	// Become the leader and apply empty entry.
@@ -882,7 +882,7 @@ func BenchmarkStatus(b *testing.B) {
 		}
 		cfg := newTestConfig(1, 3, 1, newTestMemoryStorage(withPeers(peers...)))
 		cfg.Logger = discardLogger
-		r := newRaft(cfg)
+		r := newRaft(cfg, []string{})
 		r.becomeFollower(1, 1)
 		r.becomeCandidate()
 		r.becomeLeader()
@@ -1004,7 +1004,7 @@ func benchmarkRawNodeImpl(b *testing.B, peers ...uint64) {
 	if !debug {
 		cfg.Logger = discardLogger // avoid distorting benchmark output
 	}
-	rn, err := NewRawNode(cfg)
+	rn, err := NewRawNode(cfg, []string{})
 	if err != nil {
 		b.Fatal(err)
 	}

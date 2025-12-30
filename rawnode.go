@@ -48,8 +48,8 @@ type RawNode struct {
 // recommended that instead of calling Bootstrap, applications bootstrap their
 // state manually by setting up a Storage that has a first index > 1 and which
 // stores the desired ConfState as its InitialState.
-func NewRawNode(config *Config) (*RawNode, error) {
-	r := newRaft(config)
+func NewRawNode(config *Config, keyList []string) (*RawNode, error) {
+	r := newRaft(config, keyList)
 	rn := &RawNode{
 		raft: r,
 	}

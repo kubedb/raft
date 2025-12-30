@@ -144,7 +144,7 @@ func (env *InteractionEnv) AddNodes(n int, cfg raft.Config, snap pb.Snapshot) er
 		}
 		cfg.Logger = env.Output
 
-		rn, err := raft.NewRawNode(&cfg)
+		rn, err := raft.NewRawNode(&cfg, []string{})
 		if err != nil {
 			return err
 		}

@@ -41,7 +41,7 @@ To start a node from scratch:
 	  MaxSizePerMsg:   4096,
 	  MaxInflightMsgs: 256,
 	}
-	n := raft.StartNode(c, []raft.Peer{{ID: 0x02}, {ID: 0x03}})
+	n := raft.StartNode(c, []raft.Peer{{ID: 0x02}, {ID: 0x03}}, []string{})
 
 To restart a node from previous state:
 
@@ -64,7 +64,7 @@ To restart a node from previous state:
 
 	// restart raft without peer information.
 	// peer information is already included in the storage.
-	n := raft.RestartNode(c)
+	n := raft.RestartNode(c, []string{})
 
 Now that you are holding onto a Node you have a few responsibilities:
 
